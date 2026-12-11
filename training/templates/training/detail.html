@@ -1,0 +1,30 @@
+{% extends 'training/base.html' %}
+{% block title %}{{ training.title }} — Фитнес-клуб{% endblock %}
+{% block content %}
+<a href="{% url 'schedule' %}">← К расписанию</a>
+<section class="panel detail">
+    <span class="tag">{{ training.direction }}</span>
+    <h1>{{ training.title }}</h1>
+    <p>Тренер: <strong>{{ training.trainer }}</strong></p>
+    <p>Дата: {{ training.start_time|date:"d.m.Y" }}</p>
+    <p>Время: {{ training.start_time|time:"H:i" }}</p>
+    {% if training.free_places %}
+        <p class="available">Свободных мест: {{ training.free_places }}</p>
+    {% else %}
+        <p class="unavailable">Мест нет</p>
+    {% endif %}
+    {% if not is_upcoming %}
+        <p class="unavailable">Тренировка уже началась.</p>
+    {% endif %}
+    {% if user.is_authenticated %}
+        <h2>Записаться на тренировку</h2>
+        <form method="post" action="{% url 'book_training' training.pk %}">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Забронировать место</button>
+        </form>
+    {% else %}
+        <p>Чтобы записаться, <a href="{% url 'login' %}?next={{ request.path|urlencode }}">войдите в аккаунт</a>.</p>
+    {% endif %}
+</section>
+{% endblock %}

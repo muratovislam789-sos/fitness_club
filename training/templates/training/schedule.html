@@ -1,0 +1,54 @@
+{% extends 'training/base.html' %}
+{% block title %}Расписание — Фитнес-клуб{% endblock %}
+{% block content %}
+<h1>Расписание тренировок</h1>
+<p class="muted">Выберите подходящее занятие и забронируйте место.</p>
+<form method="get" class="panel filters">
+    <div>
+        <label for="q">Поиск по названию</label>
+        <input id="q" name="q" value="{{ q }}" placeholder="Например, утренняя">
+    </div>
+    <div>
+        <label for="direction">Направление</label>
+        <select id="direction" name="direction">
+            <option value="">Все направления</option>
+            {% for direction in directions %}
+                <option value="{{ direction }}" {% if direction == selected_direction %}selected{% endif %}>{{ direction }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button type="submit">Найти</button>
+    <a class="button secondary" href="{% url 'schedule' %}">Сбросить</a>
+</form>
+{% if summary.count %}
+    <section class="panel">
+        <h2>Сводка</h2>
+        <div class="summary">
+            <div><strong>{{ summary.count }}</strong><span>Тренировок</span></div>
+            <div><strong>{{ summary.total }}</strong><span>Свободных мест</span></div>
+            <div><strong>{{ summary.average|floatformat:"-2" }}</strong><span>Среднее</span></div>
+            <div><strong>{{ summary.minimum }}</strong><span>Минимум</span></div>
+            <div><strong>{{ summary.maximum }}</strong><span>Максимум</span></div>
+        </div>
+    </section>
+    <section class="cards">
+        {% for training in trainings %}
+            <article class="panel training">
+                <span class="tag">{{ training.direction }}</span>
+                <h2><a href="{% url 'training_detail' training.pk %}">{{ training.title }}</a></h2>
+                <p>Тренер: <strong>{{ training.trainer }}</strong></p>
+                <p>{{ training.start_time|date:"d.m.Y" }} в {{ training.start_time|time:"H:i" }}</p>
+                {% if training.free_places %}
+                    <p class="available">Свободных мест: {{ training.free_places }}</p>
+                {% else %}
+                    <p class="unavailable">Мест нет</p>
+                {% endif %}
+                <p>Активных записей: {{ training.active_count }}</p>
+                <a class="button secondary" href="{% url 'training_detail' training.pk %}">Подробнее</a>
+            </article>
+        {% endfor %}
+    </section>
+{% else %}
+    <p class="panel">Тренировки не найдены</p>
+{% endif %}
+{% endblock %}

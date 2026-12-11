@@ -1,0 +1,37 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Фитнес-клуб{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'training/style.css' %}">
+</head>
+<body>
+<header>
+    <nav class="container nav">
+        <a class="brand" href="{% url 'schedule' %}">Фитнес-клуб</a>
+        <div class="nav-links">
+            <a href="{% url 'schedule' %}">Расписание</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'my_bookings' %}">Мои записи</a>
+                {% if user.is_staff %}<a href="{% url 'admin:index' %}">Админ-панель</a>{% endif %}
+                <span>{{ user.username }}</span>
+                <form action="{% url 'logout' %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="secondary small">Выйти</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}">Войти</a>
+            {% endif %}
+        </div>
+    </nav>
+</header>
+<main class="container">
+    {% for message in messages %}
+        <div class="message {{ message.tags }}" role="status">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+</main>
+</body>
+</html>
